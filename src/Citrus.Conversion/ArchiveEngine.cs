@@ -33,7 +33,7 @@ public sealed class ArchiveEngine : IConversionEngine
     {
         new OperationDescriptor("archive.zip", "ZIP", OperationMode.Convert, ".zip", true, false),
         new OperationDescriptor("archive.tar", "TAR", OperationMode.Convert, ".tar", true, false),
-        new OperationDescriptor("archive.targz", "TAR.GZ", OperationMode.Convert, ".tar.gz", true, false),
+        new OperationDescriptor("archive.targz", "TGZ", OperationMode.Convert, ".tar.gz", true, false),
         new OperationDescriptor("archive.gzip", "GZIP", OperationMode.Convert, ".gz", false, false),
         new OperationDescriptor("archive.extract", "Extract", OperationMode.Tools, null, false, false)
     });

@@ -85,6 +85,35 @@ public sealed class AuditImprovementsTests
         job.Cancel();
     }
 
+    [Fact]
+    public async Task Output_writer_protects_existing_directory_when_writing_file_and_existing_file_when_writing_directory()
+    {
+        string temp = Path.Combine(Path.GetTempPath(), "citrus-collision-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try
+        {
+            var writer = new OutputWriter();
+            string existingDir = Path.Combine(temp, "report.txt");
+            Directory.CreateDirectory(existingDir);
+            string marker = Path.Combine(existingDir, "keep.txt");
+            await File.WriteAllTextAsync(marker, "preserve");
+
+            string fileOut = await writer.WriteFileAsync(existingDir, (staging, ct) => File.WriteAllTextAsync(staging, "new file", ct), CancellationToken.None);
+            Assert.Equal(Path.Combine(temp, "report (1).txt"), fileOut);
+            Assert.Equal("new file", await File.ReadAllTextAsync(fileOut));
+            Assert.Equal("preserve", await File.ReadAllTextAsync(marker));
+
+            string existingFile = Path.Combine(temp, "bundle-extracted");
+            await File.WriteAllTextAsync(existingFile, "original file");
+
+            string dirOut = await writer.WriteDirectoryAsync(existingFile, (staging, ct) => File.WriteAllTextAsync(Path.Combine(staging, "inside.txt"), "extracted", ct), CancellationToken.None);
+            Assert.Equal(Path.Combine(temp, "bundle-extracted (1)"), dirOut);
+            Assert.Equal("original file", await File.ReadAllTextAsync(existingFile));
+            Assert.Equal("extracted", await File.ReadAllTextAsync(Path.Combine(dirOut, "inside.txt")));
+        }
+        finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
+    }
+
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) => Task.FromResult(reply(request));

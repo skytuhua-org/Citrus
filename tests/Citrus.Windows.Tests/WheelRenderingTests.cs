@@ -321,8 +321,8 @@ public sealed class WheelRenderingTests(DesktopFixture desktop)
             fixture.Hover(new Point(262, 390));
             await fixture.WaitFor(() => fixture.Text("Hint").StartsWith("2 /"), "400 ms page hover");
             fixture.Capture(prefix + "-page2", scale, theme);
-            Assert.Equal(2, fixture.Petals.Length);
-            Assert.Equal(new[] { "image.convert.jpeg", "image.convert.gif" }, fixture.OperationIds);
+            Assert.Equal(3, fixture.Petals.Length);
+            Assert.Equal(new[] { "image.convert.jpeg", "image.convert.gif", "image.convert.ico" }, fixture.OperationIds);
             Assert.DoesNotContain(fixture.Petals, petal => original.Contains(petal));
             fixture.Hover(new Point(184, 184));
             fixture.Hover(new Point(184, 62));
@@ -331,8 +331,8 @@ public sealed class WheelRenderingTests(DesktopFixture desktop)
             fixture.Hover(new Point(262, 390));
             await fixture.WaitFor(() => fixture.Text("Hint").StartsWith("3 /"), "archive-family page hover");
             fixture.Capture(prefix + "-page3", scale, theme);
-            Assert.Equal(3, fixture.Petals.Length);
-            Assert.Equal(new[] { "archive.zip", "archive.tar", "archive.gzip" }, fixture.OperationIds);
+            Assert.Equal(4, fixture.Petals.Length);
+            Assert.Equal(new[] { "archive.zip", "archive.tar", "archive.targz", "archive.gzip" }, fixture.OperationIds);
             Assert.DoesNotContain(fixture.Petals, petal => original.Contains(petal));
             fixture.Hover(new Point(184, 184));
             fixture.Hover(new Point(184, 62));

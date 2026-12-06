@@ -210,18 +210,28 @@ jobs:
           $sourceAsset=@($release.assets|Where-Object name -ceq 'Citrus-ThirdParty-Sources.zip')
           if($sourceAsset.Count -ne 1 -or $sourceAsset[0].size -ne $expected.sources.bytes -or $sourceAsset[0].digest -cne ('sha256:'+$expected.sources.sha256)){throw 'Corresponding-source draft digest/size verification failed'}
           Write-Output 'Draft is complete. It is intentionally excluded from application update feeds until publication.'
-      # Publication was explicitly requested for this preview. Other tags and manual
-      # runs retain the existing draft-only preparation behavior.
-      - name: Publish verified preview.12
-        if: github.event_name == 'push' && github.ref == 'refs/tags/v0.3.0-preview.12' && env.CITRUS_SIGNING == 'unsigned'
+      # Promote any tagged unsigned release when release notes exist (or auto-generated summary).
+      - name: Publish verified release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && env.CITRUS_SIGNING == 'unsigned'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $sourceCommit=(git rev-parse HEAD).Trim()
           if($LASTEXITCODE){throw 'Could not resolve the compiled source commit'}
-          python packaging/promote-release.py --repo "$env:GITHUB_REPOSITORY" --tag "$env:CITRUS_RELEASE_TAG" --source-commit "$sourceCommit" --signature NotSigned --dist dist --notes-file packaging/RELEASE-NOTES-preview.12.md
-          if($LASTEXITCODE){throw 'Verified preview publication failed; inspect the release state before retrying'}
+          $notesFile="packaging/RELEASE-NOTES-$($env:CITRUS_RELEASE_TAG.TrimStart('v')).md"
+          if(-not (Test-Path $notesFile)){
+            $shortSuffix=$env:CITRUS_RELEASE_TAG -replace '^v\d+\.\d+\.\d+-',''
+            $altNotes="packaging/RELEASE-NOTES-$shortSuffix.md"
+            if(Test-Path $altNotes){ $notesFile=$altNotes }
+            else {
+              $notesFile=".local/release-notes-$env:CITRUS_RELEASE_TAG.md"
+              New-Item -ItemType Directory -Force -Path .local | Out-Null
+              Set-Content -Path $notesFile -Encoding utf8 -Value "Citrus $env:CITRUS_RELEASE_TAG (Windows x64). Verified automated build from commit $sourceCommit."
+            }
+          }
+          python packaging/promote-release.py --repo "$env:GITHUB_REPOSITORY" --tag "$env:CITRUS_RELEASE_TAG" --source-commit "$sourceCommit" --signature NotSigned --dist dist --notes-file $notesFile
+          if($LASTEXITCODE){throw 'Verified release publication failed; inspect the release state before retrying'}
       - name: Notify landing page website to sync latest release
         if: github.event_name == 'push' && env.CITRUS_RELEASE_TAG != '' && secrets.WEBSITE_SYNC_TOKEN != ''
         shell: pwsh

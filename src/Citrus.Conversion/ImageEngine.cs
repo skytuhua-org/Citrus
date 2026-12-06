@@ -15,7 +15,10 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
             new OperationDescriptor("image.resize", "Resize", OperationMode.Tools, null, false, true),
             new OperationDescriptor("image.rotate", "Rotate", OperationMode.Tools, null, false, true),
             new OperationDescriptor("image.compress", "Compress", OperationMode.Tools, null, false, true),
-            new OperationDescriptor("image.strip", "Strip metadata", OperationMode.Tools, null, false, false)
+            new OperationDescriptor("image.strip", "Strip metadata", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.grayscale", "Grayscale", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.flip.horizontal", "Flip horizontal", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.flip.vertical", "Flip vertical", OperationMode.Tools, null, false, false)
         }).ToArray());
 
     public bool CanExecute(OperationRequest request) => request.Editor is null && request.Inputs.Count == 1 &&
@@ -50,6 +53,9 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
                     break;
                 case "image.rotate": image.Rotate(options.RotationDegrees); break;
                 case "image.strip": image.Strip(); break;
+                case "image.grayscale": image.Grayscale(); break;
+                case "image.flip.horizontal": image.Flop(); break;
+                case "image.flip.vertical": image.Flip(); break;
             }
             image.Quality = (uint)options.Quality;
             var format = Formats[extension];

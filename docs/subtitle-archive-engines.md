@@ -8,7 +8,9 @@ Offline, RecallOnOpen and RecallOnDataAccess inputs remain ineligible without
 opening their data. Reading a selected ready source copies its bytes; it does not
 store a source link in an archive. Source directories remain ineligible.
 
-- `subtitle.vtt`, `subtitle.srt`, `subtitle.txt` convert one SRT or WebVTT input.
+- `subtitle.vtt`, `subtitle.srt`, `subtitle.txt` convert one SRT or WebVTT input,
+  and `subtitle.shift` shifts all cue timestamps by a signed offset in seconds
+  (clamping starts at zero while preserving the source SRT/VTT format).
   Ordinary batches should dispatch one request per file. Output is UTF-8 without
   BOM and uses LF. BOM/CRLF inputs, multiline text, hours above 24, comma/dot
   milliseconds, and WebVTT short timestamps are supported. Malformed timestamps
@@ -18,7 +20,7 @@ store a source link in an archive. Source directories remain ineligible.
   including whitespace-only lines, is preserved. NOTE/STYLE blocks and header
   metadata are omitted. TXT retains cue text (including
   any inline markup) with a blank line between cues.
-- `archive.zip` and `archive.tar` are explicit group conversions of selected regular
+- `archive.zip`, `archive.tar`, and `archive.targz` are explicit group conversions of selected regular
   files, stored by basename in selection order. Duplicate basenames are rejected.
   Directory selection and recursive folder creation are not supported. Inputs from
   different directories require an explicit destination. The first confirmed
@@ -33,8 +35,8 @@ store a source link in an archive. Source directories remain ineligible.
 - `archive.gzip` compresses one ordinary file, retaining its basename (`file.txt.gz`).
   An archive input is unpacked and repacked as a TAR/GZIP member set with a truthful
   `.tar.gz` extension.
-- `archive.extract` is a Tools operation taking one `.zip`, `.tar`, `.gz`, `.gzip`
-  or `.rar` input (`.tgz` is also accepted). It returns a directory named `<archive stem>-extracted`, adding
+- `archive.extract` is a Tools operation taking one `.zip`, `.tar`, `.gz`, `.gzip`,
+  `.rar`, or `.7z` input (`.tgz` is also accepted). It returns a directory named `<archive stem>-extracted`, adding
   a suffix when that destination exists. GZIP produces a single file named after
   the archive without its final extension; embedded GZIP names are ignored. A
   `.tar.gz`/`.tgz` compound archive expands its TAR members in the same extraction
