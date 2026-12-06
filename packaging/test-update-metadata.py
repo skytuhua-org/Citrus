@@ -19,7 +19,7 @@ class UpdateMetadataTests(unittest.TestCase):
             archive=dist/'Citrus-ThirdParty-Sources.zip';archive.write_bytes(b'complete corresponding sources')
             record={'schema':1,'version':'0.3.0-preview.3','archive':{
                 'file':archive.name,'bytes':archive.stat().st_size,'sha256':metadata.sha(archive),
-                'url':'https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.3/'+archive.name},'files':{}}
+                'url':'https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.3/'+archive.name},'files':{}}
             for path in [dist/'source-distribution.json',payload/'source-distribution.json']:
                 path.write_text(json.dumps(record),encoding='utf-8')
             self.assertEqual(metadata.source_metadata(dist,'0.3.0-preview.3'),record['archive'])

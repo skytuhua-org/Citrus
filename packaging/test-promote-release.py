@@ -20,8 +20,8 @@ else:
 
 TAG = 'v0.3.0-preview.12'
 COMMIT = '1234567890abcdef1234567890abcdef12345678'
-REPO = 'Skytuhua/Citrus'
-BASE = 'https://github.com/Skytuhua/Citrus/releases/download/' + TAG + '/'
+REPO = 'skytuhua-org/Citrus'
+BASE = 'https://github.com/skytuhua-org/Citrus/releases/download/' + TAG + '/'
 
 
 class PromotionTests(unittest.TestCase):
@@ -63,7 +63,7 @@ class PromotionTests(unittest.TestCase):
 
     def release(self):
         names = ['Citrus-Setup.exe', 'release-manifest.json', 'SHA256SUMS', 'Citrus-ThirdParty-Sources.zip', 'source-distribution.json']
-        return {'id': 123, 'tag_name': TAG, 'draft': True, 'prerelease': True, 'target_commitish': COMMIT, 'html_url': 'https://github.com/Skytuhua/Citrus/releases/tag/' + TAG,
+        return {'id': 123, 'tag_name': TAG, 'draft': True, 'prerelease': True, 'target_commitish': COMMIT, 'html_url': 'https://github.com/skytuhua-org/Citrus/releases/tag/' + TAG,
                 'updated_at': '2026-10-26T01:00:00Z', 'published_at': None,
                 'assets': [{'id': i + 20, 'name': name, 'state': 'uploaded', 'size': self.path(name).stat().st_size, 'digest': 'sha256:' + hashlib.sha256(self.path(name).read_bytes()).hexdigest(), 'updated_at': '2026-10-26T01:00:00Z', 'browser_download_url': BASE + name} for i, name in enumerate(names)]}
 
@@ -122,7 +122,7 @@ class PromotionTests(unittest.TestCase):
             requests.append(arguments)
             return responses.pop(0)
         self.feature('resolve_tag')(REPO, TAG, COMMIT, api)
-        self.assertEqual(requests, [['api', 'repos/Skytuhua/Citrus/git/ref/tags/' + TAG], ['api', 'repos/Skytuhua/Citrus/git/tags/' + 'a' * 40]])
+        self.assertEqual(requests, [['api', 'repos/skytuhua-org/Citrus/git/ref/tags/' + TAG], ['api', 'repos/skytuhua-org/Citrus/git/tags/' + 'a' * 40]])
         for obj in [{'type': 'commit', 'sha': 'b' * 40}, {'type': 'tree', 'sha': COMMIT}, {'type': 'tag', 'sha': 'a' * 40}]:
             with self.subTest(obj=obj), self.assertRaises(ValueError): self.feature('resolve_tag')(REPO, TAG, COMMIT, lambda args: {'object': obj})
 
@@ -132,12 +132,12 @@ class PromotionTests(unittest.TestCase):
             calls.append(args)
             if args[:2] == ['api', 'graphql']:
                 return {'data': {'repository': {'release': {'databaseId': 123}}}}
-            self.assertEqual(args, ['api', 'repos/Skytuhua/Citrus/releases/123'])
+            self.assertEqual(args, ['api', 'repos/skytuhua-org/Citrus/releases/123'])
             return self.release()
         actual = self.feature('fetch_release')(REPO, TAG, gh)
         self.assertTrue(actual['draft'])
         self.assertIn('tag=' + TAG, calls[0])
-        self.assertIn('owner=Skytuhua', calls[0])
+        self.assertIn('owner=skytuhua-org', calls[0])
         with self.assertRaises(ValueError): self.feature('fetch_release')(REPO, TAG, lambda args: {'data': {'repository': {'release': None}}})
 
     def test_gh_json_uses_utf8_when_the_windows_default_encoding_differs(self):
@@ -167,7 +167,7 @@ class PromotionTests(unittest.TestCase):
                 if '/git/ref/' in args[1]:
                     state['refs'] += 1
                     return {'object': {'type': 'commit', 'sha': 'b' * 40 if state['refs'] == move_tag_at else COMMIT}}
-                self.assertEqual(args[1], 'repos/Skytuhua/Citrus/releases/' + str(release['id']))
+                self.assertEqual(args[1], 'repos/skytuhua-org/Citrus/releases/' + str(release['id']))
                 state['fetches'] += 1
                 if mutate and state['fetches'] == 2: mutate(release)
                 return copy.deepcopy(release)

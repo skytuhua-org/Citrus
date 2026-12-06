@@ -6,7 +6,7 @@ namespace Citrus.Conversion.Editing.Image;
 
 internal static class ImageRasterSource
 {
-    internal static bool Supports(string path) => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".webp" or ".tif" or ".tiff" or ".bmp" or ".gif" or ".avif" || (Path.GetExtension(path).ToLowerInvariant() is ".heic" or ".heif" && HeicCodec.Available);
+    internal static bool Supports(string path) => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".webp" or ".tif" or ".tiff" or ".bmp" or ".gif" or ".avif" or ".ico" || (Path.GetExtension(path).ToLowerInvariant() is ".heic" or ".heif" && HeicCodec.Available);
     internal static MagickFormat Format(string format) => Supports("input." + format) ? ValidatedImageLoader.Formats["." + format] : throw new NotSupportedException("Choose PNG, JPEG, WebP, TIFF, BMP, single-frame GIF or AVIF.");
     internal static void CheckAvailable(IEnumerable<SourceSnapshot> sources)
     {
@@ -71,6 +71,7 @@ internal static class ImageRasterSource
             MagickFormat.Bmp => header.StartsWith("BM"u8),
             MagickFormat.WebP => count >= 12 && header[..4].SequenceEqual("RIFF"u8) && header.Slice(8, 4).SequenceEqual("WEBP"u8),
             MagickFormat.Avif => count >= 16 && header.Slice(4, 4).SequenceEqual("ftyp"u8) && HasAvifBrand(header),
+            MagickFormat.Ico => header.StartsWith(new byte[] { 0, 0, 1, 0 }),
             _ => false
         };
         if (!ok) throw new InvalidDataException("Raster content does not match its declared format.");

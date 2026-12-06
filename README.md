@@ -4,11 +4,11 @@
 <p align="center"><strong>Convert files. Keep your flow.</strong></p>
 <p align="center">Open-source, offline file conversion and focused editors for Windows x64.<br>The current public preview is free to download and use. Choose a task from a compact wheel or the workspace. Save a separate result.</p>
 
-<p align="center"><a href="https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.12/Citrus-Setup.exe"><strong>Download the Windows installer →</strong></a> · <a href="docs/QUICKSTART.md">Quick start</a> · <a href="https://citrous.app">Website</a> · <a href="mailto:leo@citrous.app">Email support</a></p>
+<p align="center"><a href="https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.12/Citrus-Setup.exe"><strong>Download the Windows installer →</strong></a> · <a href="docs/QUICKSTART.md">Quick start</a> · <a href="https://citrous.app">Website</a> · <a href="mailto:leo@citrous.app">Email support</a></p>
 
 <p align="center">Windows x64 · v0.3.0-preview.12 · Unsigned preview · Complete offline engines</p>
 
-<p align="center"><a href="https://github.com/Skytuhua/Citrus/actions/workflows/ci.yml"><img src="https://github.com/Skytuhua/Citrus/actions/workflows/ci.yml/badge.svg?branch=main" alt="Source build and core contracts"></a> · <a href="LICENSE">MIT application license</a></p>
+<p align="center"><a href="https://github.com/skytuhua-org/Citrus/actions/workflows/ci.yml"><img src="https://github.com/skytuhua-org/Citrus/actions/workflows/ci.yml/badge.svg?branch=main" alt="Source build and core contracts"></a> · <a href="LICENSE">MIT application license</a></p>
 
 <p align="center"><a href="#what-you-can-do">Features</a> · <a href="#how-it-works">How it works</a> · <a href="#install-the-preview">Installation</a> · <a href="#preview-boundaries">Preview limits</a> · <a href="ROADMAP.md">Roadmap</a> · <a href="#help-and-contributions">Contributing</a></p>
 
@@ -59,13 +59,13 @@ Drag trim or crop handles, scrub to a moment, and step through source frames.
 
 ## Install the preview
 
-1. Download [**Citrus-Setup.exe**](https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.12/Citrus-Setup.exe) from the [preview.12 release](https://github.com/Skytuhua/Citrus/releases/tag/v0.3.0-preview.12). It opens the standard installation wizard directly. Read the release notes and check [**SHA256SUMS**](https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.12/SHA256SUMS).
+1. Download [**Citrus-Setup.exe**](https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.12/Citrus-Setup.exe) from the [preview.12 release](https://github.com/skytuhua-org/Citrus/releases/tag/v0.3.0-preview.12). It opens the standard installation wizard directly. Read the release notes and check [**SHA256SUMS**](https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.12/SHA256SUMS).
 2. Verify that the release comes from the official Citrus repository before running the installer. It is **unsigned**, so Windows may report an unknown publisher. A matching checksum establishes consistency with the published file, not publisher identity or a guarantee of safety.
 3. Install for your Windows user, open Citrus and add a local file. Review the resulting copy, especially after lossy conversion or document reconstruction.
 
-Windows 11 x64 is recommended; the technical minimum is Windows 10 build 19041. No macOS, Linux or native ARM64 installer is supplied. Once downloaded, the installer needs no Internet connection: it includes the local runtime and all conversion engines. See the [preview.12 release](https://github.com/Skytuhua/Citrus/releases/tag/v0.3.0-preview.12) for transfer sizes and checksums, and allow extra space for the complete installed payload and temporary files.
+Windows 11 x64 is recommended; the technical minimum is Windows 10 build 19041. No macOS, Linux or native ARM64 installer is supplied. Once downloaded, the installer needs no Internet connection: it includes the local runtime and all conversion engines. See the [preview.12 release](https://github.com/skytuhua-org/Citrus/releases/tag/v0.3.0-preview.12) for transfer sizes and checksums, and allow extra space for the complete installed payload and temporary files.
 
-Third-party sources and rebuild inputs are available separately as **[Citrus-ThirdParty-Sources.zip](https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.12/Citrus-ThirdParty-Sources.zip)** on the same release, with checksums. They are not needed to run Citrus. The installed `SOURCE-DOWNLOADS.md` records their exact version and integrity information. The smaller installer preserves every runtime engine and omits source archives, debugging symbols, unused Office spelling/thesaurus data and help pages from the installation. Fonts, hyphenation data and license notices remain included. Setup reduces repeated allocations during installed-file verification while retaining every SHA-256 check.
+Third-party sources and rebuild inputs are available separately as **[Citrus-ThirdParty-Sources.zip](https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.12/Citrus-ThirdParty-Sources.zip)** on the same release, with checksums. They are not needed to run Citrus. The installed `SOURCE-DOWNLOADS.md` records their exact version and integrity information. The smaller installer preserves every runtime engine and omits source archives, debugging symbols, unused Office spelling/thesaurus data and help pages from the installation. Fonts, hyphenation data and license notices remain included. Setup reduces repeated allocations during installed-file verification while retaining every SHA-256 check.
 
 Closing the launcher leaves Citrus in the tray. Choose **Quit** from the tray to exit before updating or uninstalling. [Installation and uninstall help](docs/QUICKSTART.md).
 
@@ -89,15 +89,15 @@ Each example records its tested build and date independently of the current rele
 
 Citrus is actively developed. Format and codec compatibility, output fidelity and processing time vary by file. The workspace's static video thumbnail is limited; the video editors show playable video.
 
-Full Explorer/OLE, physical mixed-DPI and clean-machine installation acceptance remain unqualified. The [source CI](https://github.com/Skytuhua/Citrus/actions/workflows/ci.yml) covers source builds and core contracts. Detailed verification scope, performance observations and known limitations live in the [preview notes](docs/PREVIEW-NOTES.md); release changes are in the [changelog](CHANGELOG.md).
+Full Explorer/OLE, physical mixed-DPI and clean-machine installation acceptance remain unqualified. The [source CI](https://github.com/skytuhua-org/Citrus/actions/workflows/ci.yml) covers source builds and core contracts. Detailed verification scope, performance observations and known limitations live in the [preview notes](docs/PREVIEW-NOTES.md); release changes are in the [changelog](CHANGELOG.md).
 
 ## Help and contributions
 
 Citrus is maintained by [Skytuhua](https://github.com/Skytuhua). Reproducible file issues, documentation corrections and focused contributions are welcome.
 
-See the [roadmap](ROADMAP.md) for current priorities and [good first issues](https://github.com/Skytuhua/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for scoped starting points. Follow the [Code of Conduct](CODE_OF_CONDUCT.md); conduct concerns have a private reporting route.
+See the [roadmap](ROADMAP.md) for current priorities and [good first issues](https://github.com/skytuhua-org/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) for scoped starting points. Follow the [Code of Conduct](CODE_OF_CONDUCT.md); conduct concerns have a private reporting route.
 
-- [Report a bug or suggest a feature](https://github.com/Skytuhua/Citrus/issues/new/choose). Include the version, Windows build and exact steps, using a small, non-sensitive sample.
+- [Report a bug or suggest a feature](https://github.com/skytuhua-org/Citrus/issues/new/choose). Include the version, Windows build and exact steps, using a small, non-sensitive sample.
 - For help with Citrus, email [leo@citrous.app](mailto:leo@citrous.app) or visit [online support](https://citrous.app/support/).
 - Read [Support](SUPPORT.md) for troubleshooting and [Contributing](CONTRIBUTING.md) before proposing a change.
 - Follow the [development guide](docs/DEVELOPMENT.md) to build and test from source.

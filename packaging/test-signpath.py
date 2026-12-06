@@ -100,6 +100,7 @@ def signed_fixture(image):
 
 class ReturnedInstallerTests(unittest.TestCase):
     def setUp(self):
+        (ROOT / '.local').mkdir(exist_ok=True)
         script = ROOT / 'packaging/signpath/verify-installer.py'
         self.assertTrue(script.is_file(), 'Signed output needs a verifier that refuses unsafe replacement')
         spec = importlib.util.spec_from_file_location('signpath_verifier', script)

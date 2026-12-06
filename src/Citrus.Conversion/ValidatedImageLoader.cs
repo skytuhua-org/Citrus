@@ -12,7 +12,7 @@ internal static class ValidatedImageLoader
     {
         [".png"] = MagickFormat.Png, [".jpg"] = MagickFormat.Jpeg, [".jpeg"] = MagickFormat.Jpeg,
         [".webp"] = MagickFormat.WebP, [".tif"] = MagickFormat.Tiff, [".tiff"] = MagickFormat.Tiff,
-        [".bmp"] = MagickFormat.Bmp, [".gif"] = MagickFormat.Gif, [".avif"] = MagickFormat.Avif, [".svg"] = MagickFormat.Msvg, [".heic"]=MagickFormat.Heic,[".heif"]=MagickFormat.Heic
+        [".bmp"] = MagickFormat.Bmp, [".gif"] = MagickFormat.Gif, [".avif"] = MagickFormat.Avif, [".ico"] = MagickFormat.Ico, [".svg"] = MagickFormat.Msvg, [".heic"]=MagickFormat.Heic,[".heif"]=MagickFormat.Heic
     };
 
     internal static MagickImage Load(string source, CancellationToken token)

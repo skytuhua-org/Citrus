@@ -8,7 +8,7 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
 {
     private static IReadOnlyDictionary<string, MagickFormat> Formats => ValidatedImageLoader.Formats;
     private readonly OutputWriter writer = outputWriter ?? new();
-    public IReadOnlyList<OperationDescriptor> Operations { get; } = Array.AsReadOnly(new[] { "png", "jpeg", "webp", "tiff", "bmp", "gif", "avif", "heic" }
+    public IReadOnlyList<OperationDescriptor> Operations { get; } = Array.AsReadOnly(new[] { "png", "jpeg", "webp", "tiff", "bmp", "gif", "avif", "ico", "heic" }
         .Select(ext => new OperationDescriptor("image.convert." + ext, ext == "gif" ? "GIF still image" : ext.ToUpperInvariant(), OperationMode.Convert, "." + ext, false, false))
         .Concat(new[]
         {
@@ -53,6 +53,8 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
             }
             image.Quality = (uint)options.Quality;
             var format = Formats[extension];
+            if (format == MagickFormat.Ico && (image.Width > 256 || image.Height > 256))
+                image.Resize(new MagickGeometry(256, 256) { Greater = true });
             var output = await writer.WriteFileAsync(desired, async (temporary, token) =>
             {
                 token.ThrowIfCancellationRequested();

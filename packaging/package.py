@@ -265,7 +265,7 @@ def verify_source_distribution(root, source_root=None):
     archive = root.parent / 'Citrus-ThirdParty-Sources.zip'
     expected_archive = {'file': archive.name, 'bytes': checked_path(archive.parent, archive.name).stat().st_size,
                         'sha256': sha(archive),
-                        'url': f'https://github.com/Skytuhua/Citrus/releases/download/v{version}/{archive.name}'}
+                        'url': f'https://github.com/skytuhua-org/Citrus/releases/download/v{version}/{archive.name}'}
     expected = {'schema': 1, 'version': version, 'archive': expected_archive, 'files': records}
     if metadata != expected or type(metadata['schema']) is not int or type(metadata['archive']['bytes']) is not int:
         raise ValueError('Invalid corresponding-source distribution metadata')
@@ -295,7 +295,7 @@ def separate_sources(root):
     version = ET.parse(REPO / 'CitrusVersion.props').getroot().findtext('./PropertyGroup/Version')
     metadata = {'schema': 1, 'version': version,
                 'archive': {'file': archive.name, 'bytes': archive.stat().st_size, 'sha256': sha(archive),
-                            'url': f'https://github.com/Skytuhua/Citrus/releases/download/v{version}/{archive.name}'},
+                            'url': f'https://github.com/skytuhua-org/Citrus/releases/download/v{version}/{archive.name}'},
                 'files': records}
     encoded = json.dumps(metadata, indent=2) + '\n'
     (root / 'source-distribution.json').write_text(encoded, encoding='utf-8')

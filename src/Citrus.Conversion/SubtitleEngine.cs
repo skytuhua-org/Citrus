@@ -15,12 +15,13 @@ public sealed class SubtitleEngine(OutputWriter? outputWriter = null) : IConvers
     {
         new OperationDescriptor("subtitle.vtt", "VTT", OperationMode.Convert, ".vtt", false, false),
         new OperationDescriptor("subtitle.srt", "SRT", OperationMode.Convert, ".srt", false, false),
-        new OperationDescriptor("subtitle.txt", "Text", OperationMode.Convert, ".txt", false, false)
+        new OperationDescriptor("subtitle.txt", "Text", OperationMode.Convert, ".txt", false, false),
+        new OperationDescriptor("subtitle.shift", "Shift timing", OperationMode.Tools, null, false, true)
     });
 
     public bool CanExecute(OperationRequest request) =>
         Operations.Any(o => o.Id == request.Operation.Id) && request.Inputs.Count == 1 &&
-        DropValidation.Accepts(request.Inputs, OperationMode.Convert) &&
+        DropValidation.Accepts(request.Inputs, request.Operation.Mode) &&
         new[] { ".srt", ".vtt" }.Contains(Path.GetExtension(request.Inputs[0]), StringComparer.OrdinalIgnoreCase);
 
     public Task<ConversionResult> ExecuteAsync(OperationRequest request, IProgress<ConversionProgress>? progress, CancellationToken cancellationToken) =>
@@ -32,13 +33,31 @@ public sealed class SubtitleEngine(OutputWriter? outputWriter = null) : IConvers
             string content = await File.ReadAllTextAsync(input, new UTF8Encoding(false, true), cancellationToken).ConfigureAwait(false);
             bool vtt = Path.GetExtension(input).Equals(".vtt", StringComparison.OrdinalIgnoreCase);
             var document = Parse(content, vtt, cancellationToken);
-            var cues = document.Cues;
             var operation = Operations.Single(o => o.Id == request.Operation.Id);
-            string desired = Path.Combine(request.DestinationDirectory ?? Path.GetDirectoryName(input)!, Path.GetFileNameWithoutExtension(input) + operation.OutputExtension);
+            long shiftMs = 0;
+            if (operation.Id == "subtitle.shift")
+            {
+                double seconds = request.Options.SubtitleShiftSeconds;
+                if (!double.IsFinite(seconds) || seconds is < -86400 or > 86400)
+                    throw new ArgumentOutOfRangeException(nameof(request), "Time shift must be between -86400 and 86400 seconds.");
+                shiftMs = (long)Math.Round(seconds * 1000.0, MidpointRounding.AwayFromZero);
+            }
+            var cues = shiftMs == 0
+                ? document.Cues
+                : document.Cues.Select(cue =>
+                {
+                    long start = Math.Max(0, checked(cue.Start + shiftMs));
+                    long end = Math.Max(start + 1, checked(cue.End + shiftMs));
+                    return cue with { Start = start, End = end };
+                }).ToList();
+            string targetFormat = operation.Id == "subtitle.shift" ? (vtt ? "subtitle.vtt" : "subtitle.srt") : operation.Id;
+            string extension = operation.OutputExtension ?? (vtt ? ".vtt" : ".srt");
+            string suffix = operation.Id == "subtitle.shift" ? "-shifted" : "";
+            string desired = Path.Combine(request.DestinationDirectory ?? Path.GetDirectoryName(input)!, Path.GetFileNameWithoutExtension(input) + suffix + extension);
             string output = await writer.WriteFileAsync(desired, async (temporary, token) =>
             {
                 await using var text = new StreamWriter(temporary, false, new UTF8Encoding(false)) { NewLine = "\n" };
-                if (operation.Id == "subtitle.vtt")
+                if (targetFormat == "subtitle.vtt")
                 {
                     await text.WriteAsync("WEBVTT\n\n".AsMemory(), token).ConfigureAwait(false);
                     foreach (string region in document.Regions)
@@ -48,7 +67,7 @@ public sealed class SubtitleEngine(OutputWriter? outputWriter = null) : IConvers
                 {
                     token.ThrowIfCancellationRequested();
                     var cue = cues[index];
-                    string serialized = operation.Id switch
+                    string serialized = targetFormat switch
                     {
                         "subtitle.txt" => cue.Text + (index == cues.Count - 1 ? "\n" : "\n\n"),
                         "subtitle.srt" => $"{index + 1}\n{Format(cue.Start, ',')} --> {Format(cue.End, ',')}\n{cue.Text}\n\n",

@@ -51,6 +51,16 @@ public sealed class MediaEngine : IConversionEngine
             routes["video.audio"] = mp3;
             operations.Add(new("video.audio", "Extract MP3 audio", OperationMode.Tools, ".mp3", false, false));
         }
+        if (routes.TryGetValue("media.convert.wav", out var wav))
+        {
+            routes["video.audio.wav"] = wav;
+            operations.Add(new("video.audio.wav", "Extract WAV audio", OperationMode.Tools, ".wav", false, false));
+        }
+        if (routes.TryGetValue("media.convert.flac", out var flac))
+        {
+            routes["video.audio.flac"] = flac;
+            operations.Add(new("video.audio.flac", "Extract FLAC audio", OperationMode.Tools, ".flac", false, false));
+        }
         Operations = operations.AsReadOnly();
         void AddTool(string id, string label, string extension)
         {
@@ -76,7 +86,7 @@ public sealed class MediaEngine : IConversionEngine
         if (request.Operation.Id.StartsWith("audio.", StringComparison.Ordinal)) return !video;
         if (request.Operation.Id.StartsWith("video.", StringComparison.Ordinal) && !video) return false;
         if (preset.VideoEncoder is not null) return video;
-        return !video || (!extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) && (request.Operation.Id is "media.convert.mp3" or "media.convert.m4a" or "video.audio"));
+        return !video || (!extension.Equals(".gif", StringComparison.OrdinalIgnoreCase) && (request.Operation.Id is "media.convert.mp3" or "media.convert.m4a" or "video.audio" or "video.audio.wav" or "video.audio.flac"));
     }
 
     public async Task<ConversionResult> ExecuteAsync(OperationRequest request, IProgress<ConversionProgress>? progress, CancellationToken cancellationToken)

@@ -18,6 +18,7 @@ public sealed record OperationOptions
     public double Speed { get; init; } = 1;
     public double NormalizeLufs { get; init; } = -16;
     public string? PageSelection { get; init; }
+    public double SubtitleShiftSeconds { get; init; }
     public bool PreserveAspectRatio { get; init; } = true;
 }
 

@@ -54,7 +54,7 @@ public sealed class InterfaceIntegrationTests : IDisposable
         string image = Path.Combine(root, "image.png"), subtitle = Path.Combine(root, "text.srt");
         File.WriteAllText(image, "catalog uses metadata"); File.WriteAllText(subtitle, "catalog uses metadata");
         var catalog = new OperationCatalog([new ImageEngine(), new PdfEngine(), new SubtitleEngine(), new ArchiveEngine()]);
-        Assert.Equal(new[] { "archive.zip", "archive.tar", "archive.gzip" }, catalog.GetOperations([image, subtitle], OperationMode.Convert).Select(o => o.Id));
+        Assert.Equal(new[] { "archive.zip", "archive.tar", "archive.targz", "archive.gzip" }, catalog.GetOperations([image, subtitle], OperationMode.Convert).Select(o => o.Id));
         Assert.Empty(catalog.GetOperations([image, subtitle], OperationMode.Tools));
         Assert.Equal("GIF still image", catalog.GetOperations([image], OperationMode.Convert).Single(o => o.Id == "image.convert.gif").Label);
     }

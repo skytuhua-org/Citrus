@@ -222,6 +222,13 @@ jobs:
           if($LASTEXITCODE){throw 'Could not resolve the compiled source commit'}
           python packaging/promote-release.py --repo "$env:GITHUB_REPOSITORY" --tag "$env:CITRUS_RELEASE_TAG" --source-commit "$sourceCommit" --signature NotSigned --dist dist --notes-file packaging/RELEASE-NOTES-preview.12.md
           if($LASTEXITCODE){throw 'Verified preview publication failed; inspect the release state before retrying'}
+      - name: Notify landing page website to sync latest release
+        if: github.event_name == 'push' && env.CITRUS_RELEASE_TAG != '' && secrets.WEBSITE_SYNC_TOKEN != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_SYNC_TOKEN }}
+        run: |
+          gh api repos/Skytuhua/citrous-website/dispatches -f event_type=citrus-release -f "client_payload[tag]=$env:CITRUS_RELEASE_TAG" -f "client_payload[repo]=$env:GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

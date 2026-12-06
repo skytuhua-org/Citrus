@@ -8,7 +8,7 @@ The Updates section also offers **Check for updates**, a link to GitHub releases
 
 ## Upgrading the first preview
 
-Version 0.3.0-preview.1 does not contain an updater. Install the newer release once from [GitHub releases](https://github.com/Skytuhua/Citrus/releases). Quit Citrus from its tray menu before running that first upgrade. The installer preserves settings and original files.
+Version 0.3.0-preview.1 does not contain an updater. Install the newer release once from [GitHub releases](https://github.com/skytuhua-org/Citrus/releases). Quit Citrus from its tray menu before running that first upgrade. The installer preserves settings and original files.
 
 Future updates use the accepted component terms when they are unchanged. If those terms change, install the release interactively to review them. A failed update restores the previous installation and does not repeatedly restart Citrus to retry the same failed version.
 

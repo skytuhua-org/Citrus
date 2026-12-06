@@ -1,17 +1,17 @@
 # Contributing to Citrus
 
-Useful contributions include reproducible file issues, clear documentation, focused regression tests and small fixes. Start with the [roadmap](ROADMAP.md) and [open issues](https://github.com/Skytuhua/Citrus/issues). The application is a preview; read its [current limits](docs/PREVIEW-NOTES.md) before describing a behavior as supported or fully tested.
+Useful contributions include reproducible file issues, clear documentation, focused regression tests and small fixes. Start with the [roadmap](ROADMAP.md) and [open issues](https://github.com/skytuhua-org/Citrus/issues). The application is a preview; read its [current limits](docs/PREVIEW-NOTES.md) before describing a behavior as supported or fully tested.
 
 Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). It includes a private contact for conduct concerns; security vulnerabilities use the separate route in [Security](SECURITY.md).
 
 ## Choose a first change
 
-1. Check existing issues and pull requests. [Good first issues](https://github.com/Skytuhua/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) have bounded scope; [help wanted](https://github.com/Skytuhua/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) may require deeper experience or a prepared Windows environment.
+1. Check existing issues and pull requests. [Good first issues](https://github.com/skytuhua-org/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) have bounded scope; [help wanted](https://github.com/skytuhua-org/Citrus/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) may require deeper experience or a prepared Windows environment.
 2. Comment on the issue with the part you intend to take and your approach. Read any existing discussion to avoid overlapping work. A comment does not promise assignment, acceptance or a response within a particular time.
 3. Make a focused branch and keep the pull request about one problem. Follow the issue's acceptance checks and exclusions.
 4. Explain the resulting behavior, checks actually run and remaining limits. Link the issue and identify any prerequisites that prevented verification.
 
-For a larger feature, interface change, dependency or architecture proposal, open a [feature request](https://github.com/Skytuhua/Citrus/issues/new/choose) and discuss the file task and intended result before implementing it. Small documentation corrections can be proposed directly.
+For a larger feature, interface change, dependency or architecture proposal, open a [feature request](https://github.com/skytuhua-org/Citrus/issues/new/choose) and discuss the file task and intended result before implementing it. Small documentation corrections can be proposed directly.
 
 ## Pick the checks your change needs
 

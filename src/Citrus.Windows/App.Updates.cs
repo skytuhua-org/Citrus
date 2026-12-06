@@ -29,7 +29,18 @@ public partial class App
     private void AddUpdateMenu(Forms.ContextMenuStrip menu)
     {
         updateMenuItem = new("Check for updates…");
-        updateMenuItem.Click += async (_, _) => { if (automaticUpdates?.Ready is not null) OpenSettings(); else await CheckForUpdatesAsync(); };
+        updateMenuItem.Click += async (_, _) =>
+        {
+            try
+            {
+                if (automaticUpdates?.Ready is not null) OpenSettings();
+                else await CheckForUpdatesAsync();
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                SetUpdateStatus(new("Updates could not be checked right now. Try again."));
+            }
+        };
         menu.Items.Add(updateMenuItem);
     }
 
@@ -120,7 +131,14 @@ public partial class App
     }
     private async void UpdateIdleTick(object? sender, EventArgs e)
     {
-        if (settings.AutomaticUpdates) await TryApplyReadyUpdateAsync(explicitRestart: false);
+        try
+        {
+            if (settings.AutomaticUpdates) await TryApplyReadyUpdateAsync(explicitRestart: false);
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            SetUpdateStatus(new("Update could not start. Try again."));
+        }
     }
 
     private UpdateIdleState CaptureUpdateIdleState(bool explicitRestart) => new(IsQuitting || updateAdmissionClosed,
@@ -179,9 +197,9 @@ public partial class App
     internal void OpenUpdateReleases()
     {
         if (IsQuitting || updateAdmissionClosed) return;
-        try { Process.Start(new ProcessStartInfo("https://github.com/Skytuhua/Citrus/releases") { UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo(Citrus.Core.Updates.GitHubUpdateClient.ReleasesPage.AbsoluteUri) { UseShellExecute = true }); }
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
-        { SetUpdateStatus(new("Open github.com/Skytuhua/Citrus/releases in your browser to get the latest release.")); }
+        { SetUpdateStatus(new($"Open github.com/{Citrus.Core.Updates.GitHubUpdateClient.RepositorySlug}/releases in your browser to get the latest release.")); }
     }
 
     private async Task StopAutomaticUpdatesAsync()

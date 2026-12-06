@@ -15,7 +15,7 @@ def validate_manifest(value):
     version = value.get('version', '')
     installer = value.get('installer', {})
     if (value.get('product') != 'Citrus' or value.get('platform') != 'Windows x64'
-            or not re.fullmatch(r'\d+\.\d+\.\d+-preview\.\d+', version)
+            or not re.fullmatch(r'\d+\.\d+\.\d+(?:-preview\.\d+)?', version)
             or not re.fullmatch(r'[0-9a-f]{40}', value.get('sourceCommit', ''))
             or installer.get('file') != 'Citrus-Setup.exe'
             or installer.get('fileVersion') != version
@@ -26,8 +26,8 @@ def validate_manifest(value):
 
 
 def constants(version, size, digest):
-    url = f'https://github.com/Skytuhua/Citrus/releases/download/v{version}/Citrus-Setup.exe'
-    numeric = version.split('-')[0] + '.' + version.rsplit('.', 1)[1]
+    url = f'https://github.com/skytuhua-org/Citrus/releases/download/v{version}/Citrus-Setup.exe'
+    numeric = version.split('-')[0] + '.' + (version.rsplit('.', 1)[1] if '-' in version else '0')
     return ('using System.Reflection;\n'
             '[assembly: AssemblyTitle("Citrus online installer")]\n'
             '[assembly: AssemblyProduct("Citrus")]\n'
@@ -82,7 +82,7 @@ def build(manifest_path, output):
               'platform': 'Windows x64', 'kind': 'online-installer',
               'installer': {'file': executable.name, 'bytes': executable.stat().st_size,
                             'sha256': sha(executable), 'signature': 'NotSigned'},
-              'payload': {**payload, 'url': f'https://github.com/Skytuhua/Citrus/releases/download/v{release["version"]}/Citrus-Setup.exe',
+              'payload': {**payload, 'url': f'https://github.com/skytuhua-org/Citrus/releases/download/v{release["version"]}/Citrus-Setup.exe',
                           'sourceCommit': release['sourceCommit']},
               'releaseManifestSha256': sha(manifest_path),
               'bootstrapSource': {path.name: sha(path) for path in [SOURCE / 'Installer.cs', SOURCE / 'app.manifest', SOURCE / 'build.py']},

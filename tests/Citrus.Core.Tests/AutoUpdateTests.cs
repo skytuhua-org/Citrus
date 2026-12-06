@@ -10,7 +10,7 @@ public sealed class AutoUpdateTests
 {
     private static readonly byte[] Installer = Encoding.UTF8.GetBytes("MZ owned installer test fixture");
     private static readonly string Digest = Convert.ToHexStringLower(SHA256.HashData(Installer));
-    private static readonly Uri Download = new("https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.2/Citrus-Setup.exe");
+    private static readonly Uri Download = new("https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.2/Citrus-Setup.exe");
     private static UpdateCandidate Candidate => new("0.3.0-preview.2", 1, 2, Download, Installer.Length, Digest);
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class AutoUpdateTests
     {
         var handler = new ReplyHandler(request =>
         {
-            Assert.Equal("https://api.github.com/repos/Skytuhua/Citrus/releases?per_page=30", request.RequestUri!.AbsoluteUri);
+            Assert.Equal("https://api.github.com/repos/skytuhua-org/Citrus/releases?per_page=30", request.RequestUri!.AbsoluteUri);
             Assert.Null(request.Headers.Authorization);
             Assert.NotEmpty(request.Headers.UserAgent);
             return Json(new[] { Release("0.3.0-preview.2"), Release("0.3.0-preview.10"), Release("0.3.0-preview.1") });
@@ -175,7 +175,7 @@ public sealed class AutoUpdateTests
     private static Dictionary<string, object> Release(string version) => new()
     {
         ["id"] = 1L, ["tag_name"] = "v" + version, ["draft"] = false, ["prerelease"] = version.Contains('-'), ["published_at"] = "2026-10-21T12:00:00Z",
-        ["assets"] = new[] { new Dictionary<string, object> { ["id"] = 2L, ["name"] = "Citrus-Setup.exe", ["state"] = "uploaded", ["size"] = Installer.Length, ["digest"] = "sha256:" + Digest, ["browser_download_url"] = "https://github.com/Skytuhua/Citrus/releases/download/v" + version + "/Citrus-Setup.exe" } }
+        ["assets"] = new[] { new Dictionary<string, object> { ["id"] = 2L, ["name"] = "Citrus-Setup.exe", ["state"] = "uploaded", ["size"] = Installer.Length, ["digest"] = "sha256:" + Digest, ["browser_download_url"] = "https://github.com/skytuhua-org/Citrus/releases/download/v" + version + "/Citrus-Setup.exe" } }
     };
     private static HttpResponseMessage Json(object value) => new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json") };
     private sealed class ReplyHandler(Func<HttpRequestMessage, HttpResponseMessage> reply) : HttpMessageHandler

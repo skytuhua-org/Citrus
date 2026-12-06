@@ -21,7 +21,7 @@ internal static class ImageRuntimePolicy
         policy.Root!.Add(
             new XElement("policy", new XAttribute("domain", "delegate"), new XAttribute("rights", "none"), new XAttribute("pattern", "*")),
             new XElement("policy", new XAttribute("domain", "coder"), new XAttribute("rights", "none"), new XAttribute("pattern", "*")),
-            new XElement("policy", new XAttribute("domain", "coder"), new XAttribute("rights", "read|write"), new XAttribute("pattern", "{PNG,JPEG,WEBP,TIFF,BMP,GIF,AVIF}")),
+            new XElement("policy", new XAttribute("domain", "coder"), new XAttribute("rights", "read|write"), new XAttribute("pattern", "{PNG,JPEG,WEBP,TIFF,BMP,GIF,AVIF,ICO}")),
             // MSVG compiles validated SVG to MVG; XC creates an in-memory solid-color canvas.
             // These internal readers are never public input selectors or output formats.
             new XElement("policy", new XAttribute("domain", "coder"), new XAttribute("rights", "read"), new XAttribute("pattern", "{MSVG,MVG,XC}")));

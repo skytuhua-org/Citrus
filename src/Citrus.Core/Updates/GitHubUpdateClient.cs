@@ -9,7 +9,9 @@ public sealed record UpdateCandidate(string Version, long ReleaseId, long AssetI
 /// <summary>Anonymous public-release checks. Source commits, drafts and media edits are never executable updates.</summary>
 public sealed class GitHubUpdateClient(HttpClient client)
 {
-    private static readonly Uri Feed = new("https://api.github.com/repos/Skytuhua/Citrus/releases?per_page=30");
+    public const string RepositorySlug = "skytuhua-org/Citrus";
+    public static readonly Uri ReleasesPage = new($"https://github.com/{RepositorySlug}/releases");
+    private static readonly Uri Feed = new($"https://api.github.com/repos/{RepositorySlug}/releases?per_page=30");
     private readonly SemaphoreSlim pending = new(1, 1);
     private EntityTagHeaderValue? etag;
     private byte[]? cached;
@@ -97,7 +99,7 @@ internal static class UpdateSecurity
         ArgumentNullException.ThrowIfNull(candidate);
         if (!ReleaseVersion.TryParse(candidate.Version, out _) || candidate.Version.Contains('+') || candidate.ReleaseId <= 0 || candidate.AssetId <= 0 ||
             candidate.Bytes is <= 0 or > int.MaxValue || candidate.Sha256 is null || candidate.Sha256.Length != 64 || !candidate.Sha256.All(Uri.IsHexDigit) ||
-            candidate.DownloadUrl is null || candidate.DownloadUrl.AbsoluteUri != $"https://github.com/Skytuhua/Citrus/releases/download/v{candidate.Version}/Citrus-Setup.exe")
+            candidate.DownloadUrl is null || candidate.DownloadUrl.AbsoluteUri != $"https://github.com/{GitHubUpdateClient.RepositorySlug}/releases/download/v{candidate.Version}/Citrus-Setup.exe")
             throw new ArgumentException("Invalid Citrus release candidate.", nameof(candidate));
     }
     internal static void CheckPath(string path)
