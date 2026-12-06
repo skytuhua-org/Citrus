@@ -64,10 +64,10 @@ checks remain open. Keep important originals and verify your output copies.
 
 Read the included [quick start](docs/QUICKSTART.md) and
 [preview notes](docs/PREVIEW-NOTES.md). Current
-[capabilities](https://github.com/Skytuhua/Citrus/blob/main/docs/operations.md),
-[support](https://github.com/Skytuhua/Citrus/blob/main/SUPPORT.md), source,
+[capabilities](https://github.com/skytuhua-org/Citrus/blob/main/docs/operations.md),
+[support](https://github.com/skytuhua-org/Citrus/blob/main/SUPPORT.md), source,
 releases and issue reports are available in the
-[official project](https://github.com/Skytuhua/Citrus).
+[official project](https://github.com/skytuhua-org/Citrus).
 
 ## Licenses
 

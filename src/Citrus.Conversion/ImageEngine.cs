@@ -8,14 +8,17 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
 {
     private static IReadOnlyDictionary<string, MagickFormat> Formats => ValidatedImageLoader.Formats;
     private readonly OutputWriter writer = outputWriter ?? new();
-    public IReadOnlyList<OperationDescriptor> Operations { get; } = Array.AsReadOnly(new[] { "png", "jpeg", "webp", "tiff", "bmp", "gif", "avif", "heic" }
+    public IReadOnlyList<OperationDescriptor> Operations { get; } = Array.AsReadOnly(new[] { "png", "jpeg", "webp", "tiff", "bmp", "gif", "avif", "ico", "heic" }
         .Select(ext => new OperationDescriptor("image.convert." + ext, ext == "gif" ? "GIF still image" : ext.ToUpperInvariant(), OperationMode.Convert, "." + ext, false, false))
         .Concat(new[]
         {
             new OperationDescriptor("image.resize", "Resize", OperationMode.Tools, null, false, true),
             new OperationDescriptor("image.rotate", "Rotate", OperationMode.Tools, null, false, true),
             new OperationDescriptor("image.compress", "Compress", OperationMode.Tools, null, false, true),
-            new OperationDescriptor("image.strip", "Strip metadata", OperationMode.Tools, null, false, false)
+            new OperationDescriptor("image.strip", "Strip metadata", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.grayscale", "Grayscale", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.flip.horizontal", "Flip horizontal", OperationMode.Tools, null, false, false),
+            new OperationDescriptor("image.flip.vertical", "Flip vertical", OperationMode.Tools, null, false, false)
         }).ToArray());
 
     public bool CanExecute(OperationRequest request) => request.Editor is null && request.Inputs.Count == 1 &&
@@ -50,9 +53,14 @@ public sealed class ImageEngine(OutputWriter? outputWriter = null) : IConversion
                     break;
                 case "image.rotate": image.Rotate(options.RotationDegrees); break;
                 case "image.strip": image.Strip(); break;
+                case "image.grayscale": image.Grayscale(); break;
+                case "image.flip.horizontal": image.Flop(); break;
+                case "image.flip.vertical": image.Flip(); break;
             }
             image.Quality = (uint)options.Quality;
             var format = Formats[extension];
+            if (format == MagickFormat.Ico && (image.Width > 256 || image.Height > 256))
+                image.Resize(new MagickGeometry(256, 256) { Greater = true });
             var output = await writer.WriteFileAsync(desired, async (temporary, token) =>
             {
                 token.ThrowIfCancellationRequested();

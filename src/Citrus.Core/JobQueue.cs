@@ -8,6 +8,7 @@ public sealed class ConversionJob
     private readonly object gate = new();
     private readonly CancellationTokenSource cancellation = new();
     private readonly TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool disposed;
     private ConversionJobState state = ConversionJobState.Queued;
     private ConversionProgress? progress;
     private Exception? error;
@@ -24,7 +25,14 @@ public sealed class ConversionJob
     private CompressionOutcome? compression;
     public CompressionOutcome? Compression { get { lock (gate) return compression; } }
     public Task Completion => completion.Task;
-    public void Cancel() => cancellation.Cancel();
+    public void Cancel()
+    {
+        lock (gate)
+        {
+            if (disposed) return;
+            cancellation.Cancel();
+        }
+    }
     internal CancellationToken Token => cancellation.Token;
 
     internal void SetState(ConversionJobState value, Exception? failure = null, IReadOnlyList<string>? results = null, CompressionOutcome? metrics = null, IReadOnlyList<string>? diagnostics = null)
@@ -49,7 +57,16 @@ public sealed class ConversionJob
         }
     }
 
-    internal void Complete() => completion.TrySetResult();
+    internal void Complete()
+    {
+        completion.TrySetResult();
+        lock (gate)
+        {
+            if (disposed) return;
+            disposed = true;
+            cancellation.Dispose();
+        }
+    }
 }
 
 /// <summary>One request per job; the presentation layer splits ordinary batches into single-input requests.</summary>

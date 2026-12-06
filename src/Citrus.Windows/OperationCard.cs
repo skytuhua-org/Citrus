@@ -21,7 +21,7 @@ public sealed record OperationCard(OperationDescriptor Operation)
     };
     public static string Describe(OperationDescriptor operation) => operation.Id switch
     {
-        "image.resize" or "video.resize" or "image.compress" or "image.rotate" or "audio.trim" or "video.trim" or "video.speed" or "audio.normalize" => "",
+        "image.resize" or "video.resize" or "image.compress" or "image.rotate" or "audio.trim" or "video.trim" or "video.speed" or "audio.normalize" or "subtitle.shift" => "",
         "archive.extract" => "Extract into a new folder. Stops at 100,000 entries or 20 GiB; nested archives stay packed.",
         "action.move" => "Move originals to a folder you choose. This changes their location.",
         "action.reveal" => "Show the included items in Explorer.",

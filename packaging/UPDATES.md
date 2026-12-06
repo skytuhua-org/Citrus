@@ -1,6 +1,6 @@
 # Windows automatic updates
 
-Citrus checks published versioned releases from `Skytuhua/Citrus`. Documentation, website and media changes do not trigger installation. Preview builds follow published preview and stable versions; draft releases remain invisible. The first updater-enabled version must be installed once, because earlier installed binaries contain no update client.
+Citrus checks published versioned releases from `skytuhua-org/Citrus`. Documentation, website and media changes do not trigger installation. Preview builds follow published preview and stable versions; draft releases remain invisible. The first updater-enabled version must be installed once, because earlier installed binaries contain no update client.
 
 ## Download and installation contract
 

@@ -12,7 +12,7 @@ namespace Citrus.Windows.Tests;
 public sealed class AutoUpdateIntegrationTests
 {
     private static UpdateCandidate Candidate => new("0.3.0-preview.3", 4, 5,
-        new Uri("https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.3/Citrus-Setup.exe"), 10, new string('a', 64));
+        new Uri("https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.3/Citrus-Setup.exe"), 10, new string('a', 64));
 
     [Fact]
     public void Isolated_and_development_hosts_never_start_automatic_network_work()
@@ -305,7 +305,7 @@ public sealed class AutoUpdateIntegrationTests
     {
         byte[] bytes = System.Text.Encoding.UTF8.GetBytes(contents);
         return Candidate with { Version = version, Bytes = bytes.Length,
-            DownloadUrl = new Uri($"https://github.com/Skytuhua/Citrus/releases/download/v{version}/Citrus-Setup.exe"),
+            DownloadUrl = new Uri($"https://github.com/skytuhua-org/Citrus/releases/download/v{version}/Citrus-Setup.exe"),
             Sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() };
     }
     private static string Name(UpdateCandidate candidate) => $"Citrus-{candidate.Version}-{candidate.Sha256[..12]}.exe";

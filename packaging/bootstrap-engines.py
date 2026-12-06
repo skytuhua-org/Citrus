@@ -18,7 +18,7 @@ import tempfile
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
-URL='https://github.com/Skytuhua/Citrus/releases/download/v0.3.0-preview.1/Citrus-Setup.exe'
+URL='https://github.com/skytuhua-org/Citrus/releases/download/v0.3.0-preview.1/Citrus-Setup.exe'
 BYTES=1302313670
 SHA256='a6d3dfcccf2b6627f3499507795a7ef7c4eacda4274034abc57c7f583c0cdae8'
 

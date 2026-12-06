@@ -10,7 +10,7 @@ public sealed class InputInspector(MediaProcess process)
         Task.Run<IReadOnlyList<InputInspection>>(async () =>
         {
             bool trim = draft.Operation.Id is "audio.trim" or "video.trim";
-            bool pages = draft.Operation.Id is "pdf.split" or "pdf.images" or "pdf.text";
+            bool pages = OperationOptionsValidator.SupportsPageSelection(draft.Operation.Id);
             if (!trim && !pages) return [];
             var results = new List<InputInspection>();
             foreach (string path in draft.Inputs)

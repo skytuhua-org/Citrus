@@ -62,7 +62,8 @@ public partial class ToolOptionsWindow : Window
             Field("End", "End in seconds (blank = input end)", options.EndSeconds is double end ? Number(end) : "");
         }
         if (id == "audio.normalize") Field("Lufs", "Normalization · -70 to -5 LUFS", Number(options.NormalizeLufs));
-        if (id is "pdf.split" or "pdf.images" or "pdf.text") Field("Pages", "Pages · blank = all; example 1,3-5", options.PageSelection ?? "");
+        if (id == "subtitle.shift") Field("Shift", "Shift in seconds (positive = later, negative = earlier)", Number(options.SubtitleShiftSeconds));
+        if (OperationOptionsValidator.SupportsPageSelection(id)) Field("Pages", "Pages · blank = all; example 1,3-5", options.PageSelection ?? "");
         InspectionSummary.Text = string.Join("\n", draft.Inspections.Select(i => Path.GetFileName(i.Path) + ": " +
             (i.Error is not null ? "Failed: " + i.Error : i.PageCount is int pages ? $"{pages} pages" : $"{i.DurationSeconds:0.###} seconds")));
         UpdateDestination();
@@ -133,7 +134,8 @@ public partial class ToolOptionsWindow : Window
                 Quality = Integer("Quality") ?? draft.Options.Quality, PreserveAspectRatio = aspect?.IsChecked ?? draft.Options.PreserveAspectRatio,
                 RotationDegrees = (int?)rotation?.SelectedItem ?? draft.Options.RotationDegrees,
                 StartSeconds = Real("Start", draft.Options.StartSeconds), EndSeconds = fields.ContainsKey("End") ? string.IsNullOrWhiteSpace(Text("End")) ? null : Real("End", 0) : draft.Options.EndSeconds,
-                Speed = Real("Speed", draft.Options.Speed), NormalizeLufs = Real("Lufs", draft.Options.NormalizeLufs), PageSelection = Text("Pages") ?? draft.Options.PageSelection
+                Speed = Real("Speed", draft.Options.Speed), NormalizeLufs = Real("Lufs", draft.Options.NormalizeLufs),
+                SubtitleShiftSeconds = Real("Shift", draft.Options.SubtitleShiftSeconds), PageSelection = Text("Pages") ?? draft.Options.PageSelection
             };
             string? error = OperationOptionsValidator.GetError(draft.Operation, options, draft.Inspections);
             if (error is not null) throw new ArgumentException(error);

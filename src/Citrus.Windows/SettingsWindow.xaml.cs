@@ -41,8 +41,18 @@ public partial class SettingsWindow : Window
         CheckUpdates.IsEnabled = checkUpdates is not null && !status.Checking;
         RestartUpdate.Visibility = status.ReadyVersion is not null && restartUpdate is not null ? Visibility.Visible : Visibility.Collapsed;
     }
-    private async void CheckForUpdates(object sender, RoutedEventArgs e) { if (checkUpdates is not null) await checkUpdates(); }
-    private async void RestartForUpdate(object sender, RoutedEventArgs e) { if (restartUpdate is not null) await restartUpdate(); }
+    private async void CheckForUpdates(object sender, RoutedEventArgs e)
+    {
+        if (checkUpdates is null) return;
+        try { await checkUpdates(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { UpdateStatus.Text = "Updates could not be checked. Try again."; }
+    }
+    private async void RestartForUpdate(object sender, RoutedEventArgs e)
+    {
+        if (restartUpdate is null) return;
+        try { await restartUpdate(); }
+        catch (Exception error) when (error is not OutOfMemoryException) { UpdateStatus.Text = "Update could not start. Try again."; }
+    }
     private void OpenGitHubReleases(object sender, RoutedEventArgs e) => openReleases?.Invoke();
     private async void Save(object sender, RoutedEventArgs e)
     {

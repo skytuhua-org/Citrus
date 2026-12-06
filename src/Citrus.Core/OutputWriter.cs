@@ -39,9 +39,9 @@ public sealed class OutputWriter
                     Commit(staging, candidate, directory);
                     return candidate;
                 }
-                catch (IOException) when (File.Exists(candidate) || Directory.Exists(candidate))
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && (File.Exists(candidate) || Directory.Exists(candidate)))
                 {
-                    // Another conversion or user already owns this name. Retry without replacement.
+                    // Another conversion or user already owns this name (including a colliding directory/file). Retry without replacement.
                 }
             }
         }

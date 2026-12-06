@@ -8,7 +8,7 @@ The free Foundation application was submitted on October 21, 2026, and the form 
 
 | Check | Evidence and remaining work |
 | --- | --- |
-| Open-source application | [MIT application license](../LICENSE); public [Skytuhua/Citrus](https://github.com/Skytuhua/Citrus) repository. Bundled components retain separate licenses. |
+| Open-source application | [MIT application license](../LICENSE); public [skytuhua-org/Citrus](https://github.com/skytuhua-org/Citrus) repository. Bundled components retain separate licenses. |
 | Maintained and released | Two published Windows previews on October 21, 2026; a public release workflow builds from version tags. |
 | Product documentation | [Homepage](https://citrous.app/), [download page](https://citrous.app/download/), repository README and component notices. |
 | Reputation | GitHub API snapshot on October 21: repository created October 19, one star, one fork, 14 total installer downloads. These are download requests, not verified users. Adoption is new; acceptance is uncertain. |
@@ -28,7 +28,7 @@ The [Foundation rules](https://signpath.org/terms) require verifiable origin and
 
 ## Configure after Foundation acceptance
 
-Use the free organization and project supplied during Foundation onboarding. Link the GitHub.com Trusted Build System to the Citrus project, restrict it to `Skytuhua/Citrus`, GitHub-hosted builds and reviewed release tags. Install/authorize the SignPath GitHub App only after reviewing its requested access and limiting repository access to Citrus. Repository permissions are an account-owner action.
+Use the free organization and project supplied during Foundation onboarding. Link the GitHub.com Trusted Build System to the Citrus project, restrict it to `skytuhua-org/Citrus`, GitHub-hosted builds and reviewed release tags. Install/authorize the SignPath GitHub App only after reviewing its requested access and limiting repository access to Citrus. Repository permissions are an account-owner action.
 
 Configure a release policy with a named human approver. Upload the reviewed XML artifact configuration in `packaging/signpath/`; it signs only the final Citrus installer. Have SignPath validate its XML and metadata restrictions before using it. Never sign upstream DLLs with the Citrus subscription.
 

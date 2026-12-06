@@ -21,7 +21,7 @@ Reports are handled with care, and identifying details should be shared only whe
 
 If a concern involves the maintainer, or you prefer to report a violation of GitHub's own policies directly, use [GitHub's abuse-reporting process](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam). That process is separate from project moderation.
 
-Security vulnerabilities follow the private route in [Security](SECURITY.md). Ordinary bugs and feature requests belong in [Issues](https://github.com/Skytuhua/Citrus/issues/new/choose).
+Security vulnerabilities follow the private route in [Security](SECURITY.md). Ordinary bugs and feature requests belong in [Issues](https://github.com/skytuhua-org/Citrus/issues/new/choose).
 
 ## How concerns are handled
 

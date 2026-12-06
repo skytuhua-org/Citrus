@@ -2,6 +2,7 @@ using System.Formats.Tar;
 using System.IO.Compression;
 using Citrus.Core;
 using SharpCompress.Archives.Rar;
+using SharpCompress.Archives.SevenZip;
 using SharpCompress.Common.Rar;
 using SharpCompress.Readers;
 
@@ -26,10 +27,13 @@ public sealed class ArchiveEngine : IConversionEngine
         this.maxExpandedBytes = maxExpandedBytes;
     }
 
+    private static readonly string[] ArchiveExtensions = [".zip", ".tar", ".gz", ".gzip", ".tgz", ".rar", ".7z"];
+
     public IReadOnlyList<OperationDescriptor> Operations { get; } = Array.AsReadOnly(new[]
     {
         new OperationDescriptor("archive.zip", "ZIP", OperationMode.Convert, ".zip", true, false),
         new OperationDescriptor("archive.tar", "TAR", OperationMode.Convert, ".tar", true, false),
+        new OperationDescriptor("archive.targz", "TGZ", OperationMode.Convert, ".tar.gz", true, false),
         new OperationDescriptor("archive.gzip", "GZIP", OperationMode.Convert, ".gz", false, false),
         new OperationDescriptor("archive.extract", "Extract", OperationMode.Tools, null, false, false)
     });
@@ -39,7 +43,7 @@ public sealed class ArchiveEngine : IConversionEngine
         var operation = Operations.FirstOrDefault(o => o.Id == request.Operation.Id);
         if (operation is null || (!operation.IsGroup && request.Inputs.Count != 1) ||
             !DropValidation.Accepts(request.Inputs, operation.Mode)) return false;
-        return operation.Id != "archive.extract" || new[] { ".zip", ".tar", ".gz", ".gzip", ".tgz", ".rar" }
+        return operation.Id != "archive.extract" || ArchiveExtensions
             .Contains(Path.GetExtension(request.Inputs[0]), StringComparer.OrdinalIgnoreCase);
     }
 
@@ -110,7 +114,7 @@ public sealed class ArchiveEngine : IConversionEngine
                         await source.CopyToAsync(sink, token).ConfigureAwait(false);
                     }
                 }
-                else if (request.Operation.Id == "archive.gzip")
+                else if (request.Operation.Id is "archive.gzip" or "archive.targz")
                 { await using var gzip = new GZipStream(repacked, CompressionLevel.Optimal, leaveOpen: true); await WriteMembers(gzip).ConfigureAwait(false); }
                 else await WriteMembers(repacked).ConfigureAwait(false);
 
@@ -149,6 +153,16 @@ public sealed class ArchiveEngine : IConversionEngine
                 break;
             case "archive.tar":
                 await using (var tar = new TarWriter(output, leaveOpen: true))
+                    foreach (string input in request.Inputs)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        await using var source = OpenInput(input);
+                        await tar.WriteEntryAsync(new PaxTarEntry(TarEntryType.RegularFile, Path.GetFileName(input)) { DataStream = source }, token).ConfigureAwait(false);
+                    }
+                break;
+            case "archive.targz":
+                await using (var gzip = new GZipStream(output, CompressionLevel.Optimal, leaveOpen: true))
+                await using (var tar = new TarWriter(gzip, leaveOpen: true))
                     foreach (string input in request.Inputs)
                     {
                         token.ThrowIfCancellationRequested();
@@ -199,6 +213,23 @@ public sealed class ArchiveEngine : IConversionEngine
                         // Generic LinkTarget is always null for this pinned RAR reader. Inspect both generations explicitly.
                         if (entry is not RarEntry metadata) throw new InvalidDataException("Unsupported RAR entry metadata.");
                         if (metadata.IsRedir || metadata.RedirTargetName is not null || entry.LinkTarget is not null)
+                            throw new InvalidDataException("Archive links and redirections are not supported.");
+                        int attributes = entry.Attrib ?? 0;
+                        RejectAttributes(attributes, attributes);
+                        if (entry.IsEncrypted) throw new InvalidDataException("Encrypted archive entries are not supported.");
+                        if (!entry.IsComplete) throw new InvalidDataException("Incomplete or multi-volume archive entries are not supported.");
+                        string output = Claim(entry.Key, entry.IsDirectory);
+                        if (entry.IsDirectory) continue;
+                        await using var data = entry.OpenEntryStream();
+                        await CopyAsync(data, output).ConfigureAwait(false);
+                    }
+                break;
+            case ".7z":
+                using (var sevenZip = SevenZipArchive.OpenArchive(source, new ReaderOptions { LeaveStreamOpen = true }))
+                    foreach (var entry in sevenZip.Entries)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (entry.LinkTarget is not null)
                             throw new InvalidDataException("Archive links and redirections are not supported.");
                         int attributes = entry.Attrib ?? 0;
                         RejectAttributes(attributes, attributes);
@@ -263,7 +294,7 @@ public sealed class ArchiveEngine : IConversionEngine
     }
 
     private static FileStream OpenInput(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-    private static bool IsArchive(string path) => new[] { ".zip", ".tar", ".gz", ".gzip", ".tgz", ".rar" }.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+    private static bool IsArchive(string path) => ArchiveExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
     private static string ArchiveStem(string path) => path.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(path)[..^7] : Path.GetFileNameWithoutExtension(path);
     private static void RejectAttributes(int unix, int windows)
     {

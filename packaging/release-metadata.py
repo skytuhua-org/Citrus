@@ -88,7 +88,7 @@ def source_metadata(dist, version):
     record=value.get('archive',{})
     name='Citrus-ThirdParty-Sources.zip'
     if (value.get('schema')!=1 or value.get('version')!=version or record.get('file')!=name
-        or record.get('url')!=f'https://github.com/Skytuhua/Citrus/releases/download/v{version}/{name}'
+        or record.get('url')!=f'https://github.com/skytuhua-org/Citrus/releases/download/v{version}/{name}'
         or type(record.get('bytes')) is not int or record['bytes']<=0
         or not isinstance(record.get('sha256'),str) or not re.fullmatch('[0-9a-f]{64}',record['sha256'])
         or notice.read_bytes()!=(dist/'Citrus-win-x64/source-distribution.json').read_bytes()):

@@ -3,7 +3,7 @@
 The installer carries the component `notices/` and provenance manifests.
 Corresponding sources and rebuild inputs are freely available as
 `Citrus-ThirdParty-Sources.zip` beside the installer on the same versioned
-[GitHub release](https://github.com/Skytuhua/Citrus/releases).
+[GitHub release](https://github.com/skytuhua-org/Citrus/releases).
 The installed `SOURCE-DOWNLOADS.md` and `source-distribution.json` give the exact
 release URL, archive checksum and inventory. The archive preserves paths such as
 `source/citrus-media-source.tar.gz`, `source/image/` and `source/feature-pack/`;

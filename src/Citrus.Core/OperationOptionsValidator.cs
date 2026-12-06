@@ -14,6 +14,7 @@ public static class OperationOptionsValidator
         if (id == "image.rotate" && options.RotationDegrees is not (90 or 180 or 270)) return "Choose 90, 180 or 270 degrees.";
         if (id == "video.speed" && (!double.IsFinite(options.Speed) || options.Speed is < .25 or > 4)) return "Speed must be between 0.25 and 4 times.";
         if (id == "audio.normalize" && (!double.IsFinite(options.NormalizeLufs) || options.NormalizeLufs is < -70 or > -5)) return "Normalization must be between -70 and -5 LUFS.";
+        if (id == "subtitle.shift" && (!double.IsFinite(options.SubtitleShiftSeconds) || options.SubtitleShiftSeconds is < -86400 or > 86400)) return "Time shift must be between -86400 and 86400 seconds.";
         if (id is "video.trim" or "audio.trim")
         {
             if (!double.IsFinite(options.StartSeconds) || options.StartSeconds < 0 || options.EndSeconds is double end && (!double.IsFinite(end) || end <= options.StartSeconds))
@@ -22,29 +23,37 @@ public static class OperationOptionsValidator
                 if (options.StartSeconds >= input.DurationSeconds || options.EndSeconds > input.DurationSeconds)
                     return $"{Path.GetFileName(input.Path)} is {input.DurationSeconds:0.###} seconds long. Trim must fit within every readable input.";
         }
-        if (id is "pdf.split" or "pdf.images" or "pdf.text")
+        if (SupportsPageSelection(id))
         {
             // Validate syntax even when all inputs are unreadable, then bounds for every readable input.
-            if (!PagesValid(options.PageSelection, int.MaxValue)) return "Use unique one-based pages or ascending ranges, for example 1,3-5.";
+            if (!TryParsePageRanges(options.PageSelection, int.MaxValue, out _)) return "Use unique one-based pages or ascending ranges, for example 1,3-5.";
             foreach (var input in inspections.Where(i => i.Error is null && i.PageCount is not null))
-                if (!PagesValid(options.PageSelection, input.PageCount!.Value)) return $"Page selection exceeds {Path.GetFileName(input.Path)} ({input.PageCount} pages).";
+                if (!TryParsePageRanges(options.PageSelection, input.PageCount!.Value, out _)) return $"Page selection exceeds {Path.GetFileName(input.Path)} ({input.PageCount} pages).";
         }
         return null;
     }
 
-    private static bool PagesValid(string? value, int count)
+    public static bool SupportsPageSelection(string operationId) =>
+        operationId is "pdf.split" or "pdf.images" or "pdf.jpg" or "pdf.text" or "pdf.docx" or "pdf.pptx" or "pdf.xlsx" or "pdf.epub" or "pdf.markdown";
+
+    public static bool TryParsePageRanges(string? value, int pageCount, out IReadOnlyList<(int Start, int End)> ranges)
     {
-        if (string.IsNullOrWhiteSpace(value)) return true;
-        var ranges = new List<(int Start, int End)>();
+        if (pageCount < 1) { ranges = []; return false; }
+        if (string.IsNullOrWhiteSpace(value)) { ranges = [(1, pageCount)]; return true; }
+        var parsed = new List<(int Start, int End)>();
         foreach (string part in value.Split(','))
         {
             string[] pair = part.Trim().Split('-');
-            if (pair.Length is < 1 or > 2 || !int.TryParse(pair[0].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int start)) return false;
+            if (pair.Length is < 1 or > 2 || !int.TryParse(pair[0].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int start))
+            { ranges = []; return false; }
             int end = start;
-            if (pair.Length == 2 && !int.TryParse(pair[1].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out end)) return false;
-            if (start < 1 || end < start || end > count || ranges.Any(r => start <= r.End && end >= r.Start)) return false;
-            ranges.Add((start, end));
+            if (pair.Length == 2 && !int.TryParse(pair[1].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out end))
+            { ranges = []; return false; }
+            if (start < 1 || end < start || end > pageCount || parsed.Any(r => start <= r.End && end >= r.Start))
+            { ranges = []; return false; }
+            parsed.Add((start, end));
         }
+        ranges = parsed;
         return true;
     }
 }

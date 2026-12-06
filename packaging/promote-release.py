@@ -14,8 +14,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = 'Skytuhua/Citrus'
-TAG = 'v0.3.0-preview.12'
+REPO = 'skytuhua-org/Citrus'
 NAMES = ('Citrus-Setup.exe', 'release-manifest.json', 'SHA256SUMS', 'Citrus-ThirdParty-Sources.zip', 'source-distribution.json')
 
 
@@ -37,7 +36,7 @@ def hash_file(path):
 
 
 def local_assets(root, dist, tag, commit, signature):
-    require(tag == TAG and re.fullmatch(r'[0-9a-f]{40}', commit) and signature in ('NotSigned', 'Valid'), 'Unexpected tag, source commit or signature policy')
+    require(bool(re.fullmatch(r'v\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?', tag)) and re.fullmatch(r'[0-9a-f]{40}', commit) and signature in ('NotSigned', 'Valid'), 'Unexpected tag, source commit or signature policy')
     version = ET.parse(root / 'CitrusVersion.props').getroot().findtext('./PropertyGroup/Version')
     require(tag == 'v' + str(version), 'Tag differs from the central release version')
     require(dist.resolve().is_relative_to(root.resolve()) and dist.is_dir(), 'Release directory must be inside the workspace')
@@ -110,7 +109,8 @@ def fetch_release(repo, tag, gh=github):
 
 
 def release_snapshot(release, tag, assets):
-    require(type(release.get('id')) is int and release['id'] > 0 and release.get('tag_name') == tag and type(release.get('draft')) is bool and release.get('prerelease') is True, 'Unexpected release identity or publication policy')
+    expected_prerelease = '-' in tag
+    require(type(release.get('id')) is int and release['id'] > 0 and release.get('tag_name') == tag and type(release.get('draft')) is bool and release.get('prerelease') is expected_prerelease, 'Unexpected release identity or publication policy')
     remote = release.get('assets', [])
     require(len(remote) == 5 and {asset.get('name') for asset in remote} == set(NAMES), 'Release must have exactly the five expected assets')
     require(len({asset.get('id') for asset in remote}) == 5, 'Release asset identities are duplicated')
@@ -181,7 +181,12 @@ def promote(root, dist, repo, tag, commit, signature, notes, gh=github, public=v
     require(release_snapshot(fetch_release(repo, tag, gh), tag, assets) == initial, 'Release changed during pre-publication verification')
     if initial['draft']:
         try:
-            gh(['release', 'edit', tag, '--repo', repo, '--draft=false', '--prerelease', '--latest=false', '--notes-file', str(notes)])
+            edit_args = ['release', 'edit', tag, '--repo', repo, '--draft=false', '--notes-file', str(notes)]
+            if '-' in tag:
+                edit_args += ['--prerelease', '--latest=false']
+            else:
+                edit_args += ['--prerelease=false', '--latest']
+            gh(edit_args)
         except Exception as error:
             raise RuntimeError('Publication outcome is unknown; preserve the release and rerun verification') from error
     published = not initial['draft']
